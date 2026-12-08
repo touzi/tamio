@@ -18,7 +18,6 @@ import TamioAssistant
 import TamioAssistantUI
 import TamioModule
 import UIKit
-import UniformTypeIdentifiers
 
 struct AssistantView: View {
     @EnvironmentObject private var store: TamioStore
@@ -32,8 +31,6 @@ struct AssistantView: View {
     @State private var bridge = AssistantAgentBridge.shared
     @State private var disintegration = AssistantDisintegrationController()
 
-    @State private var inputText = ""
-    @State private var pendingAttachments: [AssistantAttachment] = []
     @FocusState private var inputFocused: Bool
 
     @State private var showHistorySheet = false
@@ -42,7 +39,6 @@ struct AssistantView: View {
     @State private var showModelPicker = false
     @State private var showScopePicker = false
     @State private var showRenameSheet = false
-    @State private var showFileImporter = false
     @State private var toastMessage: String?
 
     private var appleReady: Bool { providerStore.isAppleIntelligenceReady }
@@ -177,6 +173,23 @@ struct AssistantView: View {
                             Label("Export Markdown", systemImage: "square.and.arrow.up")
                         }
 
+                        Button {
+                            let msgs = assistant.session(for: activeConversation.id).messages
+                            if let png = AssistantConversationCapture.renderPNGData(
+                                title: activeConversation.title,
+                                subtitle: assistant.activeModelLabel(for: activeConversation.id),
+                                messages: msgs,
+                                theme: TamioAssistantTheme.theme,
+                                colorScheme: colorScheme
+                            ) {
+                                AssistantPasteboard.copyImage(png)
+                                HapticsPreference.impact()
+                                flashToast(String(localized: "Copied as Image"))
+                            }
+                        } label: {
+                            Label("Copy as Image", systemImage: "photo")
+                        }
+
                         Divider()
 
                         Button(role: .destructive) {
@@ -197,27 +210,53 @@ struct AssistantView: View {
                     .accessibilityLabel("Conversation Actions")
                 }
 
-                Button {
-                    assistant.createNewConversation()
-                } label: {
-                    Image(systemName: "square.and.pencil")
+                if assistant.templateStore.templates.isEmpty {
+                    Button {
+                        assistant.createNewConversation()
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                    }
+                    .accessibilityLabel("New Conversation")
+                } else {
+                    Menu {
+                        Button {
+                            assistant.createNewConversation()
+                        } label: {
+                            Label("New Conversation", systemImage: "square.and.pencil")
+                        }
+                        Divider()
+                        Section("Templates") {
+                            ForEach(assistant.templateStore.templates) { template in
+                                Button {
+                                    assistant.createConversation(from: template)
+                                } label: {
+                                    Text("\(template.icon) \(template.name)")
+                                }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                    } primaryAction: {
+                        assistant.createNewConversation()
+                    }
+                    .accessibilityLabel("New Conversation")
                 }
-                .accessibilityLabel("New Conversation")
             }
         }
         .onAppear {
             bridge.inlineApprovalActive = true
-            inputText = assistant.draftText
+            if !assistant.mcpService.servers.isEmpty, assistant.mcpService.enabledToolCount == 0 {
+                Task { await assistant.mcpService.refreshAllEnabledServers() }
+            }
         }
         .onDisappear {
             bridge.inlineApprovalActive = false
-            assistant.draftText = inputText
+            assistant.flushDraft()
             assistant.isComposerActive = false
             inputFocused = false
         }
         .onChange(of: assistant.isComposerActive) { _, active in
             if active, !inputFocused {
-                inputText = assistant.draftText
                 Task { @MainActor in
                     await Task.yield()
                     inputFocused = true
@@ -227,27 +266,6 @@ struct AssistantView: View {
         .onChange(of: inputFocused) { _, focused in
             if !focused, assistant.isComposerActive {
                 assistant.isComposerActive = false
-            }
-        }
-        .onChange(of: assistant.activeConversationID) { _, _ in
-            inputText = assistant.draftText
-            pendingAttachments = []
-        }
-        .onChange(of: inputText) { _, next in
-            if assistant.draftText != next {
-                assistant.draftText = next
-            }
-        }
-        .fileImporter(
-            isPresented: $showFileImporter,
-            allowedContentTypes: [.plainText, .sourceCode, .json, .yaml, .log, .image],
-            allowsMultipleSelection: true
-        ) { result in
-            guard case .success(let urls) = result else { return }
-            for url in urls {
-                if let item = AssistantAttachmentLoader.load(from: url) {
-                    pendingAttachments.append(item)
-                }
             }
         }
         .sheet(isPresented: $showHistorySheet) {
@@ -453,9 +471,8 @@ struct AssistantView: View {
                         }
                     ),
                     onRefillComposer: { text, attachments in
-                        inputText = text
                         assistant.draftText = text
-                        pendingAttachments = attachments
+                        assistant.draftAttachments = attachments
                         assistant.isComposerActive = true
                         inputFocused = true
                     }
@@ -479,14 +496,19 @@ struct AssistantView: View {
                     UnifiedComposerView(
                         assistant: assistant,
                         session: session,
-                        text: $inputText,
-                        attachments: $pendingAttachments,
+                        text: Binding(
+                            get: { assistant.draftText },
+                            set: { assistant.draftText = $0 }
+                        ),
+                        attachments: Binding(
+                            get: { assistant.draftAttachments },
+                            set: { assistant.draftAttachments = $0 }
+                        ),
                         compact: false,
                         scopeLabel: store.machineGroup.machines.isEmpty ? nil : "\(scopedCount)",
                         isScopeFiltered: assistant.targetScope.isFiltered,
                         onTapScope: store.machineGroup.machines.isEmpty ? nil : { showScopePicker = true },
                         onTapSkills: { showSkillsSheet = true },
-                        onAttachFile: { showFileImporter = true },
                         externalFocus: $inputFocused,
                         onDismissKeyboard: {
                             assistant.isComposerActive = false
@@ -494,6 +516,8 @@ struct AssistantView: View {
                         onSend: { text, attachments in
                             HapticsPreference.impact()
                             assistant.draftText = ""
+                            assistant.draftAttachments = []
+                            assistant.flushDraft()
                             inputFocused = false
                             assistant.isComposerActive = false
                             session.send(text, attachments: attachments)
@@ -929,6 +953,7 @@ private struct AssistantTabBarAccessoryComposer: View {
                     if canSend {
                         let text = trimmedDraft
                         assistant.draftText = ""
+                        assistant.flushDraft()
                         session.send(text)
                     } else {
                         assistant.isComposerActive = true

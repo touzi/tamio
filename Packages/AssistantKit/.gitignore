@@ -3,4 +3,6 @@
 .swiftpm/
 DerivedData/
 xcuserdata/
+*.xcodeproj
+*.xcworkspace
 Package.resolved

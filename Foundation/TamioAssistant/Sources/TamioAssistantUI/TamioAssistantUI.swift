@@ -91,7 +91,7 @@ public extension AssistantTranscriptView {
         maxReadingWidth: CGFloat? = 820,
         horizontalPadding: CGFloat = 20,
         bottomPadding: CGFloat = 16,
-        defaultExpandSSHOperations _: Bool = false,
+        defaultExpandSSHOperations: Bool = false,
         codeActions: AssistantMarkdownCodeActions? = nil,
         onRefillComposer: ((String, [AssistantAttachment]) -> Void)? = nil
     ) {
@@ -103,6 +103,8 @@ public extension AssistantTranscriptView {
             maxReadingWidth: maxReadingWidth,
             horizontalPadding: compact ? min(horizontalPadding, 16) : horizontalPadding,
             bottomInset: bottomPadding,
+            compact: compact,
+            defaultExpandOperations: defaultExpandSSHOperations,
             onEditToComposer: onRefillComposer
         )
     }
@@ -168,7 +170,7 @@ public extension UnifiedComposerView where LeadingSettings == TamioScopeChip?, E
         text: Binding<String>,
         attachments: Binding<[AssistantAttachment]>,
         placeholder: String? = nil,
-        compact _: Bool = false,
+        compact: Bool = false,
         scopeLabel: String? = nil,
         isScopeFiltered: Bool = false,
         onTapScope: (() -> Void)? = nil,
@@ -179,26 +181,20 @@ public extension UnifiedComposerView where LeadingSettings == TamioScopeChip?, E
         onDismissKeyboard: (() -> Void)? = nil,
         onSend: ((String, [AssistantAttachment]) -> Void)? = nil
     ) {
-        let sendHandler: ((String, [AssistantAttachment]) -> Void)? = if let onSend {
-            { msgText, msgAttachments in
-                _ = onDismissKeyboard
-                onSend(msgText, msgAttachments)
-            }
-        } else {
-            nil
-        }
         self.init(
             assistant: assistant,
             session: session,
             placeholder: placeholder,
             text: text,
             attachments: attachments,
+            compact: compact,
             focusBinding: externalFocus,
             zoomNamespace: nil,
             onOpenSkills: onTapSkills,
             onTapContext: nil,
             onCustomAttach: onAttachFile,
-            onSend: sendHandler,
+            onDismissKeyboard: onDismissKeyboard,
+            onSend: onSend,
             leadingSettings: {
                 if let scopeLabel, let onTapScope {
                     TamioScopeChip(label: scopeLabel, isFiltered: isScopeFiltered, action: onTapScope)

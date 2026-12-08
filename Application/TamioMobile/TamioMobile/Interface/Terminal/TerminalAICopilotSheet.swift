@@ -121,14 +121,46 @@ struct TerminalAICopilotSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        assistant.createNewConversation(
-                            targetScope: machine.map { .hosts([$0.id]) } ?? .all
-                        )
-                    } label: {
-                        Image(systemName: "square.and.pencil")
+                    if assistant.templateStore.templates.isEmpty {
+                        Button {
+                            assistant.createNewConversation(
+                                targetScope: machine.map { .hosts([$0.id]) } ?? .all
+                            )
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        }
+                        .accessibilityLabel("New Conversation")
+                    } else {
+                        Menu {
+                            Button {
+                                assistant.createNewConversation(
+                                    targetScope: machine.map { .hosts([$0.id]) } ?? .all
+                                )
+                            } label: {
+                                Label("New Conversation", systemImage: "square.and.pencil")
+                            }
+                            Divider()
+                            Section("Templates") {
+                                ForEach(assistant.templateStore.templates) { template in
+                                    Button {
+                                        let conv = assistant.createConversation(from: template)
+                                        if let machine, machine.isNotPlaceholder() {
+                                            assistant.setTargetScope(.hosts([machine.id]), for: conv.id)
+                                        }
+                                    } label: {
+                                        Text("\(template.icon) \(template.name)")
+                                    }
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        } primaryAction: {
+                            assistant.createNewConversation(
+                                targetScope: machine.map { .hosts([$0.id]) } ?? .all
+                            )
+                        }
+                        .accessibilityLabel("New Conversation")
                     }
-                    .accessibilityLabel("New Conversation")
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

@@ -17,14 +17,19 @@ struct MacAssistantSidebar: View {
     @Bindable var assistant: ServerAssistant
     @Bindable var bridge: AssistantAgentBridge
     @Binding var searchText: String
+    var searchFocusTrigger: UUID? = nil
     let matchedSearchIDs: Set<UUID>?
     let onNewConversation: () -> Void
+    let onNewFromTemplate: (AssistantChatTemplate) -> Void
     let onRequestRename: (AssistantConversation) -> Void
     let onExportMarkdown: (AssistantConversation) -> Void
+    let onCopyAsImage: (AssistantConversation) -> Void
+    let onSaveAsImage: (AssistantConversation) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pinnedOnly = false
     @State private var disintegration = AssistantDisintegrationController()
+    @FocusState private var searchFieldFocused: Bool
 
     private var hasPinnedConversations: Bool {
         assistant.conversations.contains(where: \.isPinned)
@@ -129,15 +134,44 @@ struct MacAssistantSidebar: View {
 
             Spacer()
 
-            Button(action: onNewConversation) {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.rxInkSecondary)
-                    .frame(width: 26, height: 24)
-                    .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            if assistant.templateStore.templates.isEmpty {
+                Button(action: onNewConversation) {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.rxInkSecondary)
+                        .frame(width: 26, height: 24)
+                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "New Conversation"))
+            } else {
+                Menu {
+                    Button(action: onNewConversation) {
+                        Label("New Conversation", systemImage: "square.and.pencil")
+                    }
+                    Divider()
+                    Section("Templates") {
+                        ForEach(assistant.templateStore.templates) { template in
+                            Button {
+                                onNewFromTemplate(template)
+                            } label: {
+                                Text("\(template.icon) \(template.name)")
+                            }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.rxInkSecondary)
+                        .frame(width: 26, height: 24)
+                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                } primaryAction: {
+                    onNewConversation()
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help(String(localized: "New Conversation"))
             }
-            .buttonStyle(.plain)
-            .help(String(localized: "New Conversation"))
         }
         .padding(.horizontal, 12)
         .padding(.top, 12)
@@ -152,6 +186,12 @@ struct MacAssistantSidebar: View {
             TextField("Search conversations…", text: $searchText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
+                .focused($searchFieldFocused)
+                .onChange(of: searchFocusTrigger) { _, next in
+                    if next != nil {
+                        searchFieldFocused = true
+                    }
+                }
             if !searchText.isEmpty {
                 Button {
                     withAnimation(.easeOut(duration: 0.14)) { searchText = "" }
@@ -266,6 +306,18 @@ struct MacAssistantSidebar: View {
             onExportMarkdown(conv)
         } label: {
             Label("Export Markdown…", systemImage: "square.and.arrow.up")
+        }
+
+        Button {
+            onCopyAsImage(conv)
+        } label: {
+            Label("Copy as Image", systemImage: "photo")
+        }
+
+        Button {
+            onSaveAsImage(conv)
+        } label: {
+            Label("Save Image…", systemImage: "photo.badge.arrow.down")
         }
 
         Divider()

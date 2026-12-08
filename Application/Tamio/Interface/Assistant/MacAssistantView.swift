@@ -27,10 +27,9 @@ struct MacAssistantView: View {
     @State private var skillStore = ServerOpsSkillStore.shared
     @State private var bridge = AssistantAgentBridge.shared
 
-    @State private var inputText = ""
-    @State private var pendingAttachments: [AssistantAttachment] = []
     @AppStorage("sb.moe.tamio.assistantHistoryShown") private var showHistorySidebar = true
     @AppStorage("sb.moe.tamio.assistantHistoryWidth") private var historySidebarWidth: Double = 256
+    @State private var searchFocusTrigger: UUID?
     @State private var showProvidersSheet = false
     @State private var showSkillsSheet = false
     @State private var showProviderModelPopover = false
@@ -39,7 +38,9 @@ struct MacAssistantView: View {
     @State private var historySearch = ""
     @State private var matchedSearchIDs: Set<UUID>?
     @State private var toastMessage: String?
+    @FocusState private var composerFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     // Rename dialog state
     @State private var renamingConversation: AssistantConversation?
@@ -57,7 +58,7 @@ struct MacAssistantView: View {
 
     private var contextRefreshKey: String {
         let conv = activeConversation
-        return "\(conv.id.uuidString)|\(activeSession.messages.count)|\(assistant.contextTokenBudget)|\(conv.compactedUpToMessageID?.uuidString ?? "")|\(conv.effectiveToolsEnabled)|\(conv.effectiveMode.rawValue)|\(assistant.enabledToolGroups.count)|\(conv.pinnedSkillIDs.count)|\(assistant.crossSessionMemoryEnabled)|\(store.machineGroup.machines.count)"
+        return "\(conv.id.uuidString)|\(activeSession.messages.count)|\(assistant.contextTokenBudget)|\(conv.compactedUpToMessageID?.uuidString ?? "")|\(conv.effectiveToolsEnabled)|\(conv.effectiveMode.rawValue)|\(assistant.enabledToolGroups.count)|\(conv.pinnedSkillIDs.count)|\(assistant.crossSessionMemoryEnabled)|\(assistant.includeDynamicSystemInfo)|\(assistant.additionalSystemPrompt.count)|\(assistant.mcpService.enabledToolCount)|\(store.machineGroup.machines.count)"
     }
 
     private var pinnedSkills: [ServerOpsSkill] {
@@ -81,14 +82,18 @@ struct MacAssistantView: View {
                     assistant: assistant,
                     bridge: bridge,
                     searchText: $historySearch,
+                    searchFocusTrigger: searchFocusTrigger,
                     matchedSearchIDs: matchedSearchIDs,
                     onNewConversation: createNewConversation,
+                    onNewFromTemplate: createConversation(from:),
                     onRequestRename: { conv in
                         renameTitle = conv.title
                         renameEmoji = conv.icon
                         renamingConversation = conv
                     },
-                    onExportMarkdown: exportConversationMarkdown
+                    onExportMarkdown: exportConversationMarkdown,
+                    onCopyAsImage: copyConversationAsImage,
+                    onSaveAsImage: saveConversationAsImage
                 )
                 .frame(width: min(340, max(212, CGFloat(historySidebarWidth))))
                 .padding(.leading, RX.Space.s3)
@@ -109,6 +114,7 @@ struct MacAssistantView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86), value: showHistorySidebar)
+        .background(keyboardShortcutBridge)
         .pageChrome()
         .pageToolbar(
             primary: ToolbarAction("New Conversation", systemImage: "plus", primary: true) {
@@ -193,20 +199,14 @@ struct MacAssistantView: View {
         .onAppear {
             bridge.install()
             bridge.inlineApprovalActive = true
-            inputText = assistant.draftText
             Task { await providerStore.refreshAppleIntelligenceAvailability() }
+            if !assistant.mcpService.servers.isEmpty, assistant.mcpService.enabledToolCount == 0 {
+                Task { await assistant.mcpService.refreshAllEnabledServers() }
+            }
         }
         .onDisappear {
             bridge.inlineApprovalActive = false
-            assistant.draftText = inputText
             assistant.flushDraft()
-        }
-        .onChange(of: assistant.activeConversationID) { _, _ in
-            inputText = assistant.draftText
-            pendingAttachments = []
-        }
-        .onChange(of: inputText) { _, next in
-            if assistant.draftText != next { assistant.draftText = next }
         }
         .sheet(isPresented: $showProvidersSheet) {
             MacAIProvidersSheet(store: providerStore, assistant: assistant) {
@@ -411,6 +411,18 @@ struct MacAssistantView: View {
             Label("Export Markdown…", systemImage: "square.and.arrow.up")
         }
 
+        Button {
+            copyConversationAsImage(conv)
+        } label: {
+            Label("Copy as Image", systemImage: "photo")
+        }
+
+        Button {
+            saveConversationAsImage(conv)
+        } label: {
+            Label("Save Image…", systemImage: "photo.badge.arrow.down")
+        }
+
         Divider()
 
         Button(role: .destructive) {
@@ -446,9 +458,9 @@ struct MacAssistantView: View {
                         saveSnippet(code: code, language: lang)
                     },
                     onRefillComposer: { text, attachments in
-                        inputText = text
                         assistant.draftText = text
-                        pendingAttachments = attachments
+                        assistant.draftAttachments = attachments
+                        composerFocused = true
                     }
                 )
                 .layoutPriority(-1)
@@ -471,16 +483,23 @@ struct MacAssistantView: View {
             UnifiedComposerView(
                 assistant: assistant,
                 session: activeSession,
-                text: $inputText,
-                attachments: $pendingAttachments,
+                text: Binding(
+                    get: { assistant.draftText },
+                    set: { assistant.draftText = $0 }
+                ),
+                attachments: Binding(
+                    get: { assistant.draftAttachments },
+                    set: { assistant.draftAttachments = $0 }
+                ),
                 compact: false,
                 scopeLabel: store.machineGroup.machines.isEmpty ? nil : scopedCountLabel,
                 isScopeFiltered: assistant.targetScope.isFiltered,
                 onTapScope: store.machineGroup.machines.isEmpty ? nil : { showHostScopePopover.toggle() },
                 onTapSkills: { showSkillsSheet = true },
-                onAttachFile: { openFileAttachmentPicker() },
+                externalFocus: $composerFocused,
                 onSend: { text, attachments in
                     assistant.draftText = ""
+                    assistant.draftAttachments = []
                     assistant.flushDraft()
                     activeSession.send(text, attachments: attachments)
                 }
@@ -559,11 +578,102 @@ struct MacAssistantView: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    // MARK: - Actions
+    // MARK: - Actions & Keyboard Shortcuts
+
+    private var keyboardShortcutBridge: some View {
+        Group {
+            Button("") { createNewConversation() }
+                .keyboardShortcut("n", modifiers: .command)
+            Button("") {
+                if !showHistorySidebar {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.86)) {
+                        showHistorySidebar = true
+                    }
+                }
+                searchFocusTrigger = UUID()
+            }
+            .keyboardShortcut("k", modifiers: .command)
+            Button("") {
+                if activeSession.isStreaming {
+                    activeSession.stopGenerating()
+                }
+            }
+            .keyboardShortcut(".", modifiers: .command)
+            Button("") {
+                copyLatestAssistantReply()
+            }
+            .keyboardShortcut("c", modifiers: [.command, .shift])
+        }
+        .labelsHidden()
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 
     private func createNewConversation() {
         withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
             _ = assistant.createNewConversation()
+        }
+        composerFocused = true
+    }
+
+    private func createConversation(from template: AssistantChatTemplate) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+            _ = assistant.createConversation(from: template)
+        }
+        composerFocused = true
+    }
+
+    private func copyLatestAssistantReply() {
+        guard let last = activeSession.messages.last(where: {
+            $0.role == .assistant && !$0.trimmedText.isEmpty && !$0.isPlaceholderText
+        }) else { return }
+        AssistantPasteboard.copy(last.trimmedText)
+        flashToast(String(localized: "Copied latest reply"))
+    }
+
+    private func copyConversationAsImage(_ conv: AssistantConversation) {
+        let msgs = assistant.session(for: conv.id).messages
+        guard let png = AssistantConversationCapture.renderPNGData(
+            title: conv.title,
+            subtitle: assistant.activeModelLabel(for: conv.id),
+            messages: msgs,
+            theme: TamioAssistantTheme.theme,
+            colorScheme: colorScheme
+        ) else { return }
+        AssistantPasteboard.copyImage(png)
+        flashToast(String(localized: "Copied as Image"))
+    }
+
+    private func saveConversationAsImage(_ conv: AssistantConversation) {
+        let msgs = assistant.session(for: conv.id).messages
+        guard let png = AssistantConversationCapture.renderPNGData(
+            title: conv.title,
+            subtitle: assistant.activeModelLabel(for: conv.id),
+            messages: msgs,
+            theme: TamioAssistantTheme.theme,
+            colorScheme: colorScheme
+        ) else { return }
+
+        let panel = NSSavePanel()
+        let safeTitle = conv.title
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        panel.nameFieldStringValue = "\(safeTitle.isEmpty ? "Conversation" : safeTitle).png"
+        panel.allowedContentTypes = [.png]
+        panel.canCreateDirectories = true
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task.detached(priority: .utility) {
+                try? png.write(to: url, options: .atomic)
+            }
+        }
+        if let window = NSApp.keyWindow ?? Mac.mainWindow {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
         }
     }
 
@@ -587,28 +697,6 @@ struct MacAssistantView: View {
             panel.beginSheetModal(for: window, completionHandler: finish)
         } else {
             panel.begin(completionHandler: finish)
-        }
-    }
-
-    private func openFileAttachmentPicker() {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = true
-        panel.canChooseDirectories = false
-        panel.allowedContentTypes = [.plainText, .sourceCode, .json, .yaml, .log, .image]
-        let handleSelection: (NSApplication.ModalResponse) -> Void = { response in
-            guard response == .OK else { return }
-            let urls = panel.urls
-            Task { @MainActor in
-                let loaded = await Task.detached(priority: .userInitiated) {
-                    urls.compactMap { AssistantAttachmentLoader.load(from: $0) }
-                }.value
-                pendingAttachments.append(contentsOf: loaded)
-            }
-        }
-        if let window = NSApp.keyWindow ?? Mac.mainWindow {
-            panel.beginSheetModal(for: window, completionHandler: handleSelection)
-        } else {
-            panel.begin(completionHandler: handleSelection)
         }
     }
 

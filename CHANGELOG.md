@@ -13,6 +13,12 @@ the user. To release, rename that heading to the version and date
 
 ## [Unreleased]
 
+### Changed
+- **Updated `Packages/AssistantKit` to v0.2.0 and brought its composer, attachment, template, export, and MCP upgrades to macOS and iOS.** Replaces the macOS SwiftUI composer field with a native AppKit `NSTextView` editor supporting CJK IME-safe Return handling, configurable `Return` vs `⌘ + Return` send shortcuts, `⌘/⇧/⌥/⌃ + Return` newline insertion, clipboard image/file paste, and auto-attaching large pasted text; adds ImageIO attachment normalization and EXIF/GPS scrubbing, PDF import (text extraction or rendered page images), iOS `PhotosPicker`, per-conversation `draftAttachments` preserved across switches, model vision/tool/reasoning capability detection with a non-vision image warning guard, 15-minute streaming timeouts with optional per-provider `temperature` and `maxOutputTokens`, Prompt Caching and custom system prompt preferences, built-in Chat Templates (`Code Reviewer`, `Technical Writer`, `Translator`), a zero-dependency HTTP/SSE MCP client card in macOS preferences, **Copy as Image** and macOS **Save Image…** conversation/reply snapshot export, macOS workspace shortcuts (`⌘N`, `⌘K`, `⌘.`, `⌘⇧C`), and updated 5-language localizations while preserving Tamio's bounded multi-line command scroll containers (`AssistantBoundedScrollView`).
+
+### Fixed
+- **Fixed composer draft text lingering after sending and premature partial submits during CJK IME composition.** Observed draft buffers in `AssistantManager`, flushed drafts on send and conversation switches across macOS and iOS (including the iOS tab-bar accessory composer), and explicitly cleared `NSTextView` content and active IME marked text before sending.
+
 ## [0.7.2] - 2026-12-03
 
 ### Changed
