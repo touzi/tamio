@@ -78518,6 +78518,278 @@
           }
         }
       }
+    },
+    "Native macOS Editor, Shortcuts & IME Safety" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native macOS Editor, Shortcuts & IME Safety"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネイティブ macOS エディタ・ショートカット・IME 保護"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네이티브 macOS 편집기·단축키·IME 보호"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生 macOS 输入框、快捷键与输入法保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生 macOS 輸入框、快速鍵與輸入法保護"
+          }
+        }
+      }
+    },
+    "Replaced the macOS AI composer with a native NSTextView supporting CJK IME-safe Return handling, Return vs ⌘+Return send modes, clipboard image/file pasting, auto-attached large pasted text, and workspace shortcuts (⌘N, ⌘K, ⌘., ⌘⇧C)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaced the macOS AI composer with a native NSTextView supporting CJK IME-safe Return handling, Return vs ⌘+Return send modes, clipboard image/file pasting, auto-attached large pasted text, and workspace shortcuts (⌘N, ⌘K, ⌘., ⌘⇧C)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS の AI 入力欄をネイティブ NSTextView に刷新。日本語・中国語 IME 変換中の Return 誤送信を防ぎ、Return / ⌘+Return 送信切替、クリップボードからの画像・ファイル貼り付け、長文テキストの自動添付、ワークスペースショートカット（⌘N・⌘K・⌘.・⌘⇧C）に対応しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS AI 입력창을 네이티브 NSTextView로 교체해 한·중·일 IME 조합 중 Return 오작동을 방지하고, Return / ⌘+Return 전송 모드 전환, 클립보드 이미지·파일 붙여넣기, 장문 자동 첨부 및 단축키(⌘N, ⌘K, ⌘., ⌘⇧C)를 지원합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 macOS AI 输入框升级为原生 NSTextView，支持中文/日文/韩文输入法防误提交、Return 与 ⌘+Return 发送模式切换、剪贴板粘贴图片与文件、长文本粘贴自动转为附件，以及工作区快捷键（⌘N、⌘K、⌘.、⌘⇧C）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 macOS AI 輸入框升級為原生 NSTextView，支援中/日/韓文輸入法防誤送出、Return 與 ⌘+Return 傳送模式切換、剪貼簿貼上圖片與檔案、長文字貼上自動轉為附件，以及工作區快速鍵（⌘N、⌘K、⌘.、⌘⇧C）。"
+          }
+        }
+      }
+    },
+    "PDF Import, PhotosPicker & Vision Guard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF Import, PhotosPicker & Vision Guard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 読み込み・PhotosPicker・視覚モデル保護"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 가져오기·PhotosPicker·비전 모델 가드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 导入、相册选图与视觉模型护栏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 匯入、相簿選圖與視覺模型護欄"
+          }
+        }
+      }
+    },
+    "Attach PDFs as extracted text or rendered page images, pick photos natively on iOS, normalize images via ImageIO with EXIF/GPS privacy scrubbing, keep draft attachments across chat switches, and block accidental image sends to non-vision models." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach PDFs as extracted text or rendered page images, pick photos natively on iOS, normalize images via ImageIO with EXIF/GPS privacy scrubbing, keep draft attachments across chat switches, and block accidental image sends to non-vision models."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF をテキスト抽出またはページ画像として添付でき、iOS ではネイティブの PhotosPicker で写真を選択可能。ImageIO による自動リサイズと EXIF/GPS プライバシー削除、会話切替時の下書き添付保持、非ビジョンモデルへの画像誤送信ブロックも備えました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF를 텍스트 추출 또는 페이지 이미지로 첨부하고 iOS에서 네이티브 PhotosPicker로 사진을 선택할 수 있습니다. ImageIO 정규화와 EXIF/GPS 개인정보 제거, 대화 전환 시 첨부 초안 유지, 비시각 모델로의 이미지 오전송 차단도 지원합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持以提取文本或渲染页面图片的方式导入 PDF，iOS 支持原生 PhotosPicker 相册选图；通过 ImageIO 自动缩放并清除 EXIF/GPS 隐私信息，切换会话保留待发送附件，并在非视觉模型下自动拦截图片误发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支援以擷取文字或轉繪頁面圖片的方式匯入 PDF，iOS 支援原生 PhotosPicker 相簿選圖；透過 ImageIO 自動縮放並清除 EXIF/GPS 隱私資訊，切換對話保留待傳送附件，並在非視覺模型下自動攔截圖片誤傳。"
+          }
+        }
+      }
+    },
+    "Chat Templates & Image Snapshot Export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat Templates & Image Snapshot Export"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャットテンプレートと画像スナップショット書き出し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 템플릿 및 이미지 스냅샷 내보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置对话模板与图片快照导出"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內建對話範本與圖片快照匯出"
+          }
+        }
+      }
+    },
+    "Start conversations from built-in Code Reviewer, Technical Writer, and Translator templates right from the New Conversation menu, and export single replies or full chats via Copy as Image and macOS Save Image…." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start conversations from built-in Code Reviewer, Technical Writer, and Translator templates right from the New Conversation menu, and export single replies or full chats via Copy as Image and macOS Save Image…."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規会話メニューから組み込みの「コードレビュアー」「テクニカルライター」「翻訳者」テンプレートをワンタップで開始でき、単一返信や会話全体を「画像としてコピー」または macOS の「画像を保存…」で PNG 書き出しできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 대화 메뉴에서 내장된 코드 리뷰어·테크니컬 라이터·번역가 템플릿으로 즉시 대화를 시작하고, 개별 응답이나 전체 대화를 이미지로 복사 또는 macOS 이미지 저장…으로 깔끔한 PNG로 내보낼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在新建会话菜单中一键使用内置的「代码审查」「技术写作」「翻译」模板发起对话，并支持将单条回复或整段会话通过「复制为图片」或 macOS「保存图片…」导出为高清 PNG。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在新增對話選單中一鍵使用內建的「程式碼審查」「技術寫作」「翻譯」範本發起對話，並支援將單則回覆或整段對話透過「複製為圖片」或 macOS「儲存圖片…」匯出為高畫質 PNG。"
+          }
+        }
+      }
+    },
+    "External MCP Client & Prompt Caching Controls" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "External MCP Client & Prompt Caching Controls"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部 MCP クライアントと Prompt Caching 制御"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외부 MCP 클라이언트 및 Prompt Caching 제어"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部 MCP 客户端与 Prompt Caching 偏好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部 MCP 用戶端與 Prompt Caching 偏好"
+          }
+        }
+      }
+    },
+    "Connect external HTTP/SSE MCP servers directly from macOS AI preferences to extend Agent tools with approval gating, tune 15-minute long-reasoning timeouts, custom system prompts, and Prompt Caching toggles, and eliminate lingering draft text after send." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect external HTTP/SSE MCP servers directly from macOS AI preferences to extend Agent tools with approval gating, tune 15-minute long-reasoning timeouts, custom system prompts, and Prompt Caching toggles, and eliminate lingering draft text after send."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS の AI 設定から外部 HTTP/SSE MCP サーバーを接続して承認付き Agent ツールを拡張でき、15 分の長考タイムアウト、追加システムプロンプト、Prompt Caching 切替に対応。送信後の下書き残りも解消しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS AI 환경설정에서 외부 HTTP/SSE MCP 서버를 연결해 승인 기반 Agent 도구를 확장하고, 15분 장시간 추론 타임아웃, 추가 시스템 프롬프트, Prompt Caching 전환을 지원하며 전송 후 입력 초안이 남는 문제를 수정했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在 macOS AI 偏好设置中直连外部 HTTP/SSE MCP 服务器并接入审批门控扩展 Agent 工具，默认支持 15 分钟长思考流式超时、自定义附加系统提示词与 Prompt Caching 开关，并修复发送后草稿残留问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在 macOS AI 偏好設定中直連外部 HTTP/SSE MCP 伺服器並接入審批門控擴充 Agent 工具，預設支援 15 分鐘長思考串流逾時、自訂附加系統提示詞與 Prompt Caching 開關，並修正傳送後草稿殘留問題。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

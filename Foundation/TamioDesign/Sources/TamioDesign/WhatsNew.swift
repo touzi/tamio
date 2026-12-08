@@ -79,7 +79,7 @@ public struct WhatsNewRelease: Identifiable, Sendable {
 
 public enum WhatsNewCatalog {
     public static var currentAppVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.7.2"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.8.0"
     }
 
     public static func releaseNotesURL(for version: String = currentAppVersion) -> URL {
@@ -100,6 +100,44 @@ public enum WhatsNewCatalog {
 
     public static var releases: [WhatsNewRelease] {
         [
+            WhatsNewRelease(
+                version: "0.8.0",
+                releaseNotesURL: releaseNotesURL(for: "0.8.0"),
+                features: [
+                    WhatsNewFeature(
+                        id: "assistantkit-v02-native-composer",
+                        symbol: "character.cursor.ibeam",
+                        tint: .blue,
+                        title: String(localized: "Native macOS Editor, Shortcuts & IME Safety"),
+                        description: String(localized: "Replaced the macOS AI composer with a native NSTextView supporting CJK IME-safe Return handling, Return vs ⌘+Return send modes, clipboard image/file pasting, auto-attached large pasted text, and workspace shortcuts (⌘N, ⌘K, ⌘., ⌘⇧C)."),
+                        platform: .macOS
+                    ),
+                    WhatsNewFeature(
+                        id: "assistantkit-v02-media-pdf-vision",
+                        symbol: "doc.richtext",
+                        tint: .indigo,
+                        title: String(localized: "PDF Import, PhotosPicker & Vision Guard"),
+                        description: String(localized: "Attach PDFs as extracted text or rendered page images, pick photos natively on iOS, normalize images via ImageIO with EXIF/GPS privacy scrubbing, keep draft attachments across chat switches, and block accidental image sends to non-vision models."),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "assistantkit-v02-templates-export",
+                        symbol: "photo.on.rectangle.angled",
+                        tint: .teal,
+                        title: String(localized: "Chat Templates & Image Snapshot Export"),
+                        description: String(localized: "Start conversations from built-in Code Reviewer, Technical Writer, and Translator templates right from the New Conversation menu, and export single replies or full chats via Copy as Image and macOS Save Image…."),
+                        platform: .all
+                    ),
+                    WhatsNewFeature(
+                        id: "assistantkit-v02-mcp-prompt-caching",
+                        symbol: "puzzlepiece.extension",
+                        tint: .purple,
+                        title: String(localized: "External MCP Client & Prompt Caching Controls"),
+                        description: String(localized: "Connect external HTTP/SSE MCP servers directly from macOS AI preferences to extend Agent tools with approval gating, tune 15-minute long-reasoning timeouts, custom system prompts, and Prompt Caching toggles, and eliminate lingering draft text after send."),
+                        platform: .all
+                    ),
+                ]
+            ),
             WhatsNewRelease(
                 version: "0.7.2",
                 releaseNotesURL: releaseNotesURL(for: "0.7.2"),
